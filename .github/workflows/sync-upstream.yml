@@ -22,5 +22,11 @@ jobs:
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
           git remote add upstream https://github.com/ranjha5213/school_management.git
           git fetch upstream master
-          git merge --no-edit --allow-unrelated-histories upstream/master
+          if git merge-base --is-ancestor upstream/master HEAD; then
+            echo "Upstream is already merged."
+            exit 0
+          fi
+          git merge --no-commit --no-ff --allow-unrelated-histories upstream/master
+          git restore --source=HEAD --staged --worktree .github/workflows
+          git commit -m "Sync upstream master"
           git push origin HEAD:main
